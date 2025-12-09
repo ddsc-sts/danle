@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="product-detail">
+  <img src="{{ product.image_url or url_for('static', filename='img/default_product.png') }}" alt="{{ product.name }}">
+  <div class="product-info">
+    <h2>{{ product.name }}</h2>
+    <p class="price">R$ {{ '%.2f'|format(product.price) }}</p>
+    <p>{{ product.description }}</p>
+    <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="post" class="add-cart">
+      <label>Quantidade
+        <input name="qty" type="number" min="1" value="1">
+      </label>
+      <button class="btn">Adicionar ao Carrinho</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

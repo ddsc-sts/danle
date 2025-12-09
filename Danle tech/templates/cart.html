@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Carrinho</h1>
+{% if items %}
+  <table class="cart-table">
+    <thead><tr><th>Produto</th><th>Qtd</th><th>Subtotal</th><th></th></tr></thead>
+    <tbody>
+      {% for it in items %}
+        <tr>
+          <td>{{ it.product.name }}</td>
+          <td>{{ it.qty }}</td>
+          <td>R$ {{ '%.2f'|format(it.subtotal) }}</td>
+          <td>
+            <form action="{{ url_for('remove_from_cart', product_id=it.product.id) }}" method="post">
+              <button class="btn-ghost">Remover</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="cart-footer">
+    <p class="total">Total: R$ {{ '%.2f'|format(total) }}</p>
+    <form action="{{ url_for('checkout') }}" method="post" class="checkout-form">
+      <label>Forma de pagamento:
+        <select name="payment_method" id="payment-method">
+          <option value="dinheiro">Dinheiro</option>
+          <option value="cartao">Cartão</option>
+          <option value="pix">Pix</option>
+        </select>
+      </label>
+
+      {% if session.get('user') %}
+        <button class="btn">Finalizar Compra</button>
+      {% else %}
+        <p>Faça login para finalizar a compra.</p>
+        <a class="btn" href="{{ url_for('login') }}">Entrar</a>
+      {% endif %}
+    </form>
+
+    <!-- Card do Pix -->
+    <div class="card" id="pix-card" style="display:none; margin-top:16px; text-align:center;">
+      <p>Escaneie o QR Code para pagar:</p>
+      <img id="pix-img" src="" alt="QR Code Pix" style="width:180px; height:180px;">
+    </div>
+  </div>
+{% else %}
+  <p>Seu carrinho está vazio.</p>
+{% endif %}
+
+<!-- Script para mostrar o QR Code -->
+<script>
+const select = document.getElementById('payment-method');
+const pixCard = document.getElementById('pix-card');
+const pixImg = document.getElementById('pix-img');
+const total = {{ '%.2f'|format(total) }};
+
+select.addEventListener('change', () => {
+  if (select.value === 'pix') {
+    pixCard.style.display = 'block';
+    // Carregar o QR Code via rota Flask
+    pixImg.src = `/qrcode/${total}`;
+  } else {
+    pixCard.style.display = 'none';
+  }
+});
+</script>
+
+{% endblock %}

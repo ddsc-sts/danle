@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="page-title">Produtos</h1>
+<div class="products-grid">
+  {% for p in products %}
+    <article class="card">
+      <img src="{{ p.image_url or url_for('static', filename='img/default_product.png') }}" alt="{{ p.name }}">
+      <h3>{{ p.name }}</h3>
+      <p class="price">R$ {{ '%.2f'|format(p.price) }}</p>
+      <div class="card-actions">
+        <a class="btn" href="{{ url_for('product', product_id=p.id) }}">Ver</a>
+        <form action="{{ url_for('add_to_cart', product_id=p.id) }}" method="post" class="inline-form">
+          <input type="hidden" name="qty" value="1">
+          <button class="btn-ghost">Adicionar</button>
+        </form>
+      </div>
+    </article>
+    
+  {% else %}
+    <p>Nenhum produto encontrado.</p>
+  {% endfor %}
+</div>
+{% endblock %}

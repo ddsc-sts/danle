@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Danle Tech - {{ title if title else 'Loja de Informática' }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body id="body">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{{ url_for('index') }}">
+        <img src="{{ url_for('static', filename='images/logo_size.png') }}" alt="Danle Tech" class="logo">
+        <span class="brand-text">Danle Tech</span>
+      </a>
+      <nav class="nav">
+        <a href="{{ url_for('index') }}">Início</a>
+        <a href="{{ url_for('cart') }}">Carrinho</a>
+        {% if session.get('user') %}
+          <a href="{{ url_for('profile') }}">Olá, {{ session['user']['name'] }}</a>
+          {% if session['user'].is_admin %}
+            <a href="{{ url_for('admin_panel') }}">Admin</a>
+          {% endif %}
+          <a href="{{ url_for('logout') }}" class="btn-ghost">Sair</a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn">Entrar</a>
+          <a href="{{ url_for('register') }}" class="btn-ghost">Cadastrar</a>
+        {% endif %}
+
+      </nav>
+      <label class="theme-switch">
+        <input type="checkbox" id="theme-toggle">
+        <span class="slider">🌙</span>
+      </label>
+      <script>
+        const toggle = document.getElementById('theme-toggle');
+      
+        // Aplica tema salvo no localStorage
+        if(localStorage.getItem('theme') === 'dark') {
+          document.body.classList.add('dark');
+          toggle.checked = true;
+        }
+      
+        // Muda o tema ao clicar
+        toggle.addEventListener('change', () => {
+          document.body.classList.toggle('dark', toggle.checked);
+          localStorage.setItem('theme', toggle.checked ? 'dark' : 'light');
+        });
+      </script>
+      
+      
+      
+      
+    </div>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flashwrap">
+          {% for category, msg in messages %}
+            <div class="flash {{ category }}">{{ msg }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© {{ (config or {}).get('SITE_NAME','Danle Tech') }} - Todos os direitos reservados</p>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+</body>
+</html>

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Painel Administrativo</h1>
+<div class="admin-grid">
+  <a class="admin-card" href="{{ url_for('admin_products') }}">Gerenciar Produtos</a>
+  <a class="admin-card" href="{{ url_for('admin_maintenance') }}">Gerenciar Manutenções</a>
+  <a class="admin-card" href="{{ url_for('admin_orders') }}">Ver Pedidos</a>
+</div>
+{% endblock %}
